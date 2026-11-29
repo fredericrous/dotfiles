@@ -7,3 +7,7 @@ export SWEEP_FORGEJO_HOST={{ .forge.host | quote }}
 export SWEEP_FORGEJO_CERT="$HOME/.config/mtls/{{ .forge.slug }}-client.crt"
 export SWEEP_FORGEJO_KEY="$HOME/.config/mtls/{{ .forge.slug }}-client.key"
 {{- end }}
+
+# rustup shims ahead of /usr/local/bin: a Homebrew source build leaves
+# Homebrew rust there, which ignores each repo's rust-toolchain pin (f144).
+path=("$HOME/.cargo/bin" ${path:#$HOME/.cargo/bin})
