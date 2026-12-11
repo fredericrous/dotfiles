@@ -35,7 +35,7 @@ cd "$retro_dir" || exit 1
 
 report="$retro_dir/$(date +%F).md"
 sections=$(mktemp) || exit 1
-trap 'rm -f "$sections" "$sections.json" "$sections.err" "$sections.ttd.g" "$sections.ttd.r" "$sections.ttd.err" "$sections.ttd.j" "$sections.ttd.s"' EXIT
+trap 'rm -f "$sections" "$sections.json" "$sections.err" "$sections.ttd.g" "$sections.ttd.r" "$sections.ttd.err" "$sections.ttd.j" "$sections.ttd.s" "$sections.ttd.l" "$sections.ttd.c"' EXIT
 
 # This batch's own Claude runs are recorded under the slug of its cwd; a run
 # that tripped a hook must not be picked up as a session to review.
@@ -193,9 +193,45 @@ time_to_done() {
     printf '\n%s\n' "$relais_note"
   fi
 }
+# Candidate rulings (ADR-0044's second Revisit trigger): greenspotter learn
+# counts the reviewers' fine/violation rulings per candidate pattern. Its
+# proposals are questions for the person, never changes to make: a rule may
+# stay broad on purpose (ADR-0044 Log, 2026-12-11, names.reveal-intent).
+# learn's stderr lists rows of the old format name it skips; only a failure
+# shows it.
+learn_window=$(/bin/date -v-28d +%F)
+candidate_rulings() {
+  if ! command -v greenspotter >/dev/null 2>&1; then
+    printf 'greenspotter is not installed: no ruling counts.\n'
+    return
+  fi
+  set -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/greenbelay/rulings/*.jsonl
+  if [ ! -e "$1" ]; then
+    printf 'No ruling file under greenbelay/rulings: no ruling counts.\n'
+    return
+  fi
+  greenspotter learn --since "$learn_window" --from "$@" >"$ttd.l" 2>"$ttd.err"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf 'greenspotter learn failed (exit %s): %s\n' "$rc" "$(last_err)"
+    return
+  fi
+  # A proposal line follows its pattern's count line; print the counts with it.
+  awk '
+    /^[^ ].*: violation [0-9]+, fine [0-9]+$/ { counts = $0; next }
+    /^proposal: narrow / { printf "- `%s`: narrow the pattern or clarify the rule?\n", counts; n++ }
+    /^retire candidate: / { sub(/^retire candidate: /, ""); r[++m] = $0 }
+    END {
+      for (i = 1; i <= m; i++) printf "- retire candidate: %s\n", r[i]
+      if (n + m == 0) print "No pattern crossed learn'\''s thresholds."
+    }
+  ' "$ttd.l"
+}
+
 # Built before the report is opened: a slow or failing query never leaves
 # today's report cut short.
 time_to_done >"$ttd.s"
+candidate_rulings >"$ttd.c"
 
 {
   printf 'candidates: %s\n\n# Retro %s\n\n' "$total" "$(date +%F)"
@@ -204,6 +240,8 @@ time_to_done >"$ttd.s"
   fi
   printf '## Time to done\n\nPlans done since %s.\n\n' "$window"
   cat "$sections.ttd.s"
+  printf '\n## Candidate rulings\n\nPatterns whose rulings since %s were mostly %sfine%s (greenspotter learn). Questions, not changes: a rule may stay broad on purpose; check its ADR-0044 Log entry first.\n\n' "$learn_window" "$bt" "$bt"
+  cat "$ttd.c"
   printf '\n'
   if [ "$reviewed" -eq 0 ]; then
     printf 'No session flagged by greenbelay in the last 7 days.\n'
