@@ -1,0 +1,4 @@
+# The weekly retro moved to the workflow part (grh install workflow): these
+# were its old script and launchd job, placed by this repository.
+.claude/tools/retro-weekly/retro-weekly.sh
+Library/LaunchAgents/com.fredericrous.retro-weekly.plist
