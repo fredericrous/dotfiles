@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/scheduled-retro/t04-move-the-retro
 repos: [chezmoi]
 adrs: [ADR-0107]
@@ -66,6 +66,10 @@ script, and the old job does not fire beside the new one.
 - `grh install workflow --yes` — because it needs your machine's grh and writes your launchd job
 - `chezmoi apply` — because it unloads and deletes the old job on your machine
 
+## Implementation review
+
+- implementation-review (opus): approve; one low finding: Phase 1's file list omits the deleted plist template (the Behaviour section covers it). Carried: run the real-machine `launchctl print` check right after the apply, since a `bootout` without a GUI session fails silently and the `run_once` script is not retried.
+
 ## Verification
 
 - `chezmoi apply --dry-run` against a scratch destination holding the old script and plist
@@ -74,5 +78,8 @@ script, and the old job does not fire beside the new one.
 - On the real machine, left to the person (below): after `chezmoi apply`,
   `launchctl print gui/$(id -u)/com.fredericrous.retro-weekly` fails; after
   `grh install workflow`, `com.greenharness.retro-weekly` is loaded, and only that one.
+
+- Not run: `chezmoi apply` on the real machine and `launchctl print` (the person's steps above);
+  the `bootout` is not exercised by a dry run.
 
 <!-- panel: repos=chezmoi reviewers=backend body-sha=529a2d2cdd35 -->
