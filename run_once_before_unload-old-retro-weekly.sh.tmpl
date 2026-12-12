@@ -1,0 +1,7 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# The weekly retro is the workflow part's tool now (grh install workflow,
+# label com.greenharness.retro-weekly). Unload the old job once, before
+# .chezmoiremove deletes its plist, or two retros run on Monday.
+launchctl bootout "gui/$(id -u)/com.fredericrous.retro-weekly" 2>/dev/null || true
+{{ end -}}

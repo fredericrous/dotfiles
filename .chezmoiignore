@@ -19,6 +19,5 @@ Documents/WindowsPowerShell/Profile.ps1
 Library/Application\ Support/
 {{ end }}
 {{ if ne .chezmoi.os "darwin" }}
-Library/LaunchAgents/com.fredericrous.retro-weekly.plist
 .cargo/config.toml
 {{ end }}
