@@ -11,4 +11,4 @@ canonical-plan-id: p-01M9QEQRFYK6PH45VE60T0G21H
 This repository's slice of the canonical plan in decisions: Phase 2.
 
 ## Code review
-- dotfiles: none — one symlink template target and its comment
+- chezmoi: none — one symlink template target and its comment
