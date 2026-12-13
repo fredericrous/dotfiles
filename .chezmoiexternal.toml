@@ -11,10 +11,10 @@
 # the machine, and every one of them is public.
 #
 # NOT here, deliberately: ~/.config/git/amont. That looks like the same
-# shape and is not — it is a SYMLINK to a working clone at
-# ~/Developer/Perso/amont, where it is developed, so the hooks pick
+# shape and is not — it is a SYMLINK to the greengate working clone at
+# ~/Developer/Perso/greengate, where it is developed, so the hooks pick
 # up local edits live. An external there would delete the symlink and drop an
-# independent clone in its place. It is stored as symlink_git-templates.tmpl.
+# independent clone in its place. It is stored as symlink_amont.tmpl.
 
 # vim plugins, loaded by pathogen/packages out of ~/.vim/bundle.
 # refreshPeriod is a week: plugin updates are never urgent, and a shorter
