@@ -4,8 +4,7 @@
 # worktree-sweep asks the private forge only when told its host
 # (dot_claude/skills/forgejo-recipes).
 export SWEEP_FORGEJO_HOST={{ .forge.host | quote }}
-export SWEEP_FORGEJO_CERT="$HOME/.config/mtls/{{ .forge.slug }}-client.crt"
-export SWEEP_FORGEJO_KEY="$HOME/.config/mtls/{{ .forge.slug }}-client.key"
+export SSL_CLIENT_CERT="$HOME/.config/mtls/{{ .forge.slug }}-client.pem"
 {{- end }}
 
 # rustup shims ahead of /usr/local/bin: a Homebrew source build leaves
