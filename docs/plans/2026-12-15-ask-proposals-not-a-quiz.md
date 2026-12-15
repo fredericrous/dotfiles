@@ -12,7 +12,7 @@ also takes in the programme-driver line that was in the live file but never
 in the source, so `chezmoi apply` no longer reverts it.
 
 ## Code review
-- dotfiles: none — no language area (one line of a CLAUDE.md template)
+- chezmoi: none — no language area (one line of a CLAUDE.md template)
 
 ### Recorded: Phase 3 (tree 3409955e)
 
