@@ -144,14 +144,13 @@ same shape: restricted, private, one Keychain item per secret named
 Two copies of `sweep.py` live on this machine. The published skill's copy,
 `~/.claude/skills/worktree-sweep/sweep.py` (placed by grh), asks Forgejo only
 when `SWEEP_FORGEJO_HOST` is set; `~/.zshenv` exports it, with the client
-certificate, for every shell. The copy the `settings.json` hook runs,
+certificate (`SSL_CLIENT_CERT`), for every shell. The copy the `settings.json` hook runs,
 `~/.claude/tools/worktree-sweep/sweep.py`, is templated from chezmoi data and
 needs no variable:
 
 ```sh
 SWEEP_FORGEJO_HOST={{ .forge.host }}
-SWEEP_FORGEJO_CERT=$HOME/.config/mtls/{{ .forge.slug }}-client.crt
-SWEEP_FORGEJO_KEY=$HOME/.config/mtls/{{ .forge.slug }}-client.key
+SSL_CLIENT_CERT=$HOME/.config/mtls/{{ .forge.slug }}-client.pem
 ```
 
 The token comes from `~/.netrc`. Without these, Forgejo repositories read
