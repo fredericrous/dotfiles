@@ -83,8 +83,12 @@ the named skill, rule (`greentopo rule <id>`), greenbelay rule, or memory file.
 
 - Plans, review panel, implementation review, verification and previews:
   `work.*` rules (ADR-0022/0023/0028) — run `/plan-review` before ExitPlanMode.
-- When a decision is the person's, offer 2–4 options, recommendation first
-  (`work.human-decisions-offer-options`).
+- When work needs the person's decisions, ask one proposal round: decide the
+  reversible ones, number the rest by impact, short replies
+  (`work.human-decisions-offer-options`, ADR-0112).
+- An approved programme runs to the end without the person, and only by a
+  driver: one per programme, ready tickets as independent sessions in parallel,
+  no ticket plan approvals — the relais `programme` skill's Drive section (ADR-0092).
 - Triage: one sentence → code; one session with every decision statable →
   plan mode + panel; more sessions or unstatable decisions → a programme map
   (`programme` skill, `work.programme-map`).
