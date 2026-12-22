@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/t24-forgejo-status-list-drops-rows
 repos: [dotfiles]
 adrs: []
@@ -71,7 +71,7 @@ to `/statuses` names `/status`.
 
 ## Phases
 
-- [ ] Phase 1 — rewrite the recipe: `dot_claude/skills/forgejo-recipes/SKILL.md.tmpl`
+- [x] Phase 1 — rewrite the recipe: `dot_claude/skills/forgejo-recipes/SKILL.md.tmpl`
 
 After the merge, the agent renders this one skill file from the merged commit
 into `~/.claude`: `chezmoi --source <worktree at the merge commit> diff`, then
@@ -87,6 +87,9 @@ checkout before it holds the merge would put the old text back.
   `max(index)`, unique per commit.
 - 2026-12-22 — a fixed range of six pages, not a loop to the first empty page:
   curl expands the range itself, and the empty last page proves the end.
+- 2026-12-22 — the merge command gets `--max-time 300` and a paragraph on `HTTP 000`
+  and 405, because on the throwaway forge a merge cut off by the client at 30 s was
+  aborted, and the pull request then answered 405.
 
 ## Verification
 
@@ -108,5 +111,31 @@ checkout before it holds the merge would put the old text back.
 - Not possible today: a run against the real forge. Its client certificate
   expired on 2026-12-22 (homelab t182). The ticket holds the live reading of
   the endpoint: 46 of 46 contexts.
+
+Observed (`attestations/c7c1c0c460f2`), Forgejo 15.0.11 on loopback:
+
+- `GREEN 120 contexts`; `pending oldest` then `PENDING 120`; `failure oldest`
+  then `RED 120`; no status → `PENDING 0`; 251 contexts, a bad token and the
+  exit-28 stub → `UNREADABLE`, exit 1; a repeated context → `PENDING`, and `RED`
+  when either copy failed. Statuses were seeded in the database from one row
+  posted through the API, since a post took 0.7 s.
+- No `page` and no `limit` → 30 rows; `limit=50` alone → 50; `limit=100` → 50.
+  The roll-up read `success` on the commit whose page 3 held the failure.
+- Head SHA printed. Merge: 405 on the pull request left stuck by a cut-off
+  merge, then `HTTP 200`, merged, on a fresh one.
+- `make check` passes.
+- Besides base, SHA and token, `fj` ran without its client-certificate flags, as
+  the throwaway forge has no mTLS.
+- The lost row was not reproduced: 138 tied rows on SQLite came back distinct.
+  The cause rests on the Forgejo source and on PR #2426.
+
+## Implementation review
+
+- implementation-review (opus, 30k tokens, 42 s): approve-with-changes; four findings, all in this plan's record, fixed here. No code changed.
+
+## Outcome
+
+The recipe reads every page of `/status` and prints one verdict. It also runs in
+zsh now, which the `$CURL` string did not.
 
 <!-- panel: repos=dotfiles reviewers=backend,codex body-sha=57b05724d92c -->
