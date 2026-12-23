@@ -478,12 +478,12 @@ AMONT_PUSH_RE = re.compile(r"^amont-push-(\d+)-[0-9a-f]{16}$")
 # (<state>/worktrees/<run>/task, <state>/verify/<run>/verify-base) and owns
 # its lifecycle: only relais can tell a dead run from a live one, so the
 # sweep never removes these -- it names the run and the command that does.
-# Both spellings are read (relais -> greenlift rename window, t34 step 1): the
-# env var of either name, else the state directory of either name.
-_STATE_ENV = os.environ.get("GREENLIFT_STATE_DIR") or os.environ.get("RELAIS_STATE_DIR")
-RELAIS_STATES = ([Path(_STATE_ENV)] if _STATE_ENV else
-                 [HOME / ".local" / "state" / "greenlift", HOME / ".local" / "state" / "relais"])
-RELAIS_STATE = RELAIS_STATES[-1]
+# Both spellings are read (relais -> greenlift rename window, t34 step 1): each
+# tool's own env var, else its own default directory; a run under either is held.
+RELAIS_STATES = [
+    Path(os.environ.get("GREENLIFT_STATE_DIR") or HOME / ".local" / "state" / "greenlift"),
+    Path(os.environ.get("RELAIS_STATE_DIR") or HOME / ".local" / "state" / "relais"),
+]
 RELAIS_RUN_RE = re.compile(r"^run-[0-9a-f]+-[0-9a-f]+$")
 
 
