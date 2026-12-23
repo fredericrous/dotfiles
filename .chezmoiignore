@@ -9,6 +9,7 @@ Makefile
 tools.env
 ci/
 relais.toml
+greenlift.toml
 {{ if ne .chezmoi.os "windows" }}
 AppData/
 Documents/WindowsPowerShell/Profile.ps1
