@@ -478,15 +478,25 @@ AMONT_PUSH_RE = re.compile(r"^amont-push-(\d+)-[0-9a-f]{16}$")
 # (<state>/worktrees/<run>/task, <state>/verify/<run>/verify-base) and owns
 # its lifecycle: only relais can tell a dead run from a live one, so the
 # sweep never removes these -- it names the run and the command that does.
-RELAIS_STATE = Path(os.environ.get("RELAIS_STATE_DIR") or HOME / ".local" / "state" / "relais")
+# Both spellings are read (relais -> greenlift rename window, t34 step 1): the
+# env var of either name, else the state directory of either name.
+_STATE_ENV = os.environ.get("GREENLIFT_STATE_DIR") or os.environ.get("RELAIS_STATE_DIR")
+RELAIS_STATES = ([Path(_STATE_ENV)] if _STATE_ENV else
+                 [HOME / ".local" / "state" / "greenlift", HOME / ".local" / "state" / "relais"])
+RELAIS_STATE = RELAIS_STATES[-1]
 RELAIS_RUN_RE = re.compile(r"^run-[0-9a-f]+-[0-9a-f]+$")
 
 
 def relais_run_of(path: Path) -> str | None:
     """The relais run a worktree belongs to, if it lives in relais's state."""
-    try:
-        rel = path.resolve().relative_to(RELAIS_STATE.resolve())
-    except (ValueError, OSError):
+    rel = None
+    for state in RELAIS_STATES:
+        try:
+            rel = path.resolve().relative_to(state.resolve())
+            break
+        except (ValueError, OSError):
+            continue
+    if rel is None:
         return None
     parts = rel.parts
     if len(parts) >= 2 and parts[0] in {"worktrees", "verify"} and RELAIS_RUN_RE.match(parts[1]):
