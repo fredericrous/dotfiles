@@ -134,7 +134,13 @@
 [greenbelay "whole-file-dump"]
 	stance = deny
 [greenbelay "symbol-grep-not-lsp"]
+{{- /* relais until `greenlift migrate` turns its state directory into a symlink; greenlift after it, and on a new machine */}}
+{{- $relais := lstat (joinPath .chezmoi.homeDir ".local/state/relais") }}
+{{- if and $relais (eq $relais.type "dir") }}
 	denyagents = relais:relais-worker-haiku-*
+{{- else }}
+	denyagents = greenlift:greenlift-worker-haiku-*
+{{- end }}
 [greengate]
 	snapshotDeps = reuse
 [greenbelay "clear-at-boundary"]
