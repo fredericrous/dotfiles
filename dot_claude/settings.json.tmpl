@@ -1,3 +1,9 @@
+{{- /* relais until `greenlift migrate` turns its state directory into a symlink; greenlift after it, and on a new machine */ -}}
+{{- $tool := "greenlift" -}}
+{{- $state := lstat (joinPath .chezmoi.homeDir ".local/state/relais") -}}
+{{- if and $state (eq $state.type "dir") -}}
+{{-   $tool = "relais" -}}
+{{- end -}}
 {
   "apiKeyHelper": "cat ~/.cli-proxy-api/cliproxy-homelab-key.txt",
   "env": {
@@ -73,7 +79,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 19
           }
         ]
@@ -185,7 +191,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -220,7 +226,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -297,7 +303,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -321,7 +327,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -332,7 +338,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -343,7 +349,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/relais hook",
+            "command": "/usr/local/bin/{{ $tool }} hook",
             "timeout": 10
           }
         ]
@@ -382,7 +388,7 @@
     "clangd-lsp@claude-plugins-official": false,
     "swift-lsp@claude-plugins-official": false,
     "fleet-lsp@fleet-lsp": true,
-    "relais@relais-local": true,
+    "{{ $tool }}@{{ $tool }}-local": true,
     "github@claude-plugins-official": true,
     "activity-vision@activity-vision-local": true,
     "claude-code-setup@anthropic-plugin-directory": true,
@@ -396,10 +402,10 @@
         "ref": "release"
       }
     },
-    "relais-local": {
+    "{{ $tool }}-local": {
       "source": {
         "source": "directory",
-        "path": "/Users/fredericrous/.local/state/relais/claude-marketplace"
+        "path": "/Users/fredericrous/.local/state/{{ $tool }}/claude-marketplace"
       }
     },
     "activity-vision-local": {
