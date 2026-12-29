@@ -14,7 +14,7 @@ permissions: {}
 jobs:
   rerun:
     if: github.event.workflow_run.conclusion != 'success'
-    uses: fredericrous/relais/.github/workflows/rerun-unstarted.yaml@main
+    uses: greenharness/greenlift/.github/workflows/rerun-unstarted.yaml@main
     with:
       # The CI workflow's main runs share one group and cancel each other.
       latest_only: true
